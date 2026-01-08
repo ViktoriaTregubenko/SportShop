@@ -1,0 +1,176 @@
+@model SportShop.Models.ViewModels.ProductDetailsViewModel
+@using SportShop.Models
+
+<div class="container mt-4">
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Главная</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Cart" asp-action="Index">Корзина</a></li>
+        <li class="breadcrumb-item active">Информация о товаре</li>
+    </ol>
+</nav>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-6">
+            <img src="@Model.Product.ImageUrl" class="img-fluid rounded" alt="@Model.Product.Name" style="max-height: 400px; object-fit: cover;">
+        </div>
+        <div class="col-md-6">
+            <h2>@Model.Product.Name</h2>
+            <p class="text-muted">@Model.Product.Description</p>
+            <h4 class="text-primary">@Model.Product.Price.ToString("C")</h4>
+            
+            @if (Model.Product.StockQuantity > 0)
+            {
+                <p class="text-success">
+                    <i class="bi bi-check-circle"></i> В наличии: @Model.Product.StockQuantity шт.
+                </p>
+                <div class="mt-4">
+                    <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                        <input type="hidden" name="productId" value="@Model.Product.Id" />
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-cart-plus"></i> Добавить в корзину
+                        </button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning mt-4">
+                    <i class="bi bi-exclamation-triangle"></i> Товар временно отсутствует на складе
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4>Отзывы</h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.Reviews != null && Model.Reviews.Any())
+                    {
+                        foreach (var review in Model.Reviews.OrderByDescending(r => r.CreatedAt))
+                        {
+                            <div class="mb-3 border-bottom pb-3">
+                                <h5>@review.AuthorName</h5>
+                                <div class="text-warning">
+                                    @for (int i = 0; i < review.Rating; i++)
+                                    {
+                                        <i class="bi bi-star-fill"></i>
+                                    }
+                                    @for (int i = review.Rating; i < 5; i++)
+                                    {
+                                        <i class="bi bi-star"></i>
+                                    }
+                                    <span class="text-muted ms-2">(@review.Rating/5)</span>
+                                </div>
+                                <p>@review.Text</p>
+                                <small class="text-muted">@review.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                                
+                                <form asp-controller="Review" asp-action="DeleteReview" method="post" class="mt-2">
+                                    <input type="hidden" name="id" value="@review.Id" />
+                                    <input type="hidden" name="productId" value="@review.ProductId" />
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                            onclick="return confirm('Удалить этот отзыв?')">
+                                        <i class="bi bi-trash"></i> Удалить
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-3">
+                            <i class="bi bi-chat-square-text" style="font-size: 2rem;"></i>
+                            <p class="mt-2 text-muted">Об этом товаре пока нет отзывов...</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h4>Оставить отзыв</h4>
+        </div>
+        <div class="card-body">
+           <form asp-controller="Review" asp-action="AddReview" method="post" id="reviewForm">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Review.ProductId" value="@Model.Product.Id" id="reviewProductId" />
+    
+    <div class="mb-3">
+        <label asp-for="Review.AuthorName" class="form-label">Ваше имя *</label>
+        <input asp-for="Review.AuthorName" class="form-control" required 
+               oninput="console.log('AuthorName:', this.value)" />
+        <span asp-validation-for="Review.AuthorName" class="text-danger"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label asp-for="Review.Rating" class="form-label">Оценка *</label>
+        <select asp-for="Review.Rating" class="form-select" required 
+                onchange="console.log('Rating:', this.value)">
+            <option value="">Выберите оценку</option>
+            <option value="5">Отлично (5 звёзд)</option>
+            <option value="4">Хорошо (4 звезды)</option>
+            <option value="3">Удовлетворительно (3 звезды)</option>
+            <option value="2">Плохо (2 звезды)</option>
+            <option value="1">Ужасно (1 звезда)</option>
+        </select>
+        <span asp-validation-for="Review.Rating" class="text-danger"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label asp-for="Review.Text" class="form-label">Текст отзыва *</label>
+        <textarea asp-for="Review.Text" class="form-control" rows="4" required 
+                  oninput="console.log('Text:', this.value)"></textarea>
+        <span asp-validation-for="Review.Text" class="text-danger"></span>
+    </div>
+    
+    <button type="submit" class="btn btn-primary w-100" onclick="debugForm()">
+        <i class="bi bi-send-fill"></i> Отправить отзыв
+    </button>
+</form>
+
+<script>
+    function debugForm() {
+        const productId = document.getElementById('reviewProductId').value;
+        const authorName = document.querySelector('[name="Review.AuthorName"]').value;
+        const rating = document.querySelector('[name="Review.Rating"]').value;
+        const text = document.querySelector('[name="Review.Text"]').value;
+        
+        console.log('Form data before submit:');
+        console.log('ProductId:', productId);
+        console.log('AuthorName:', authorName);
+        console.log('Rating:', rating);
+        console.log('Text:', text);
+    }
+
+    document.getElementById('reviewForm').addEventListener('submit', function(e) {
+        const formData = new FormData(this);
+        console.log('FormData contents:');
+        for (let [key, value] of formData.entries()) {
+            console.log(key + ':', value);
+        }
+    });
+</script>

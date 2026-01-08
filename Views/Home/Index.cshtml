@@ -1,0 +1,43 @@
+@model IEnumerable<SportShop.Models.Product>
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<style>
+    .welcome-title {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    color: #d7bd16;
+    text-transform: uppercase;
+}
+.welcome-subtitle {
+    font-family: 'Raleway', sans-serif;
+    color: #040c9b;
+}
+</style>
+
+<div class="text-center">
+    <h1 class="display-4 welcome-title">Добро пожаловать в Sport Shop!</h1>
+    <h2 class="welcome-subtitle">Здесь Вы найдёте всё необходимое для спорта и активного отдыха по самым низким ценам!</h2>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row mt-5">
+            <h2 class="popular-products">Популярные товары</h2>
+            @foreach (var product in Model.Take(3))
+            {
+                <div class="col-md-4">
+                    <div class="card mb-4">
+                        <img src="@product.ImageUrl" class="card-img-top" alt="@product.Name">
+                        <div class="card-body">
+                            <h5 class="card-title">@product.Name</h5>
+                            <p class="card-text">@product.Price.ToString("C")</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Raleway&display=swap" rel="stylesheet">

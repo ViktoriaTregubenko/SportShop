@@ -1,0 +1,162 @@
+@using SportShop.Models
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SportShop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+
+    
+    <style>
+        :root {
+            --primary-bg: #2a2a2a;
+            --primary-text: #cfb22f;
+            --secondary-bg: rgb(219, 185, 243);
+            --accent-color: #d3b716;
+            --danger-color: #ff3333;
+        }
+        
+        body {
+            background-color: var(--secondary-bg);
+            color: #ffffff;
+        }
+        
+        .navbar {
+            background-color: var(--primary-bg) !important;
+            border-bottom: 2px solid var(--accent-color);
+        }
+        
+        .navbar-brand, .nav-link {
+            color: var(--primary-text) !important;
+        }
+        
+        .nav-link:hover {
+            color: var(--accent-color) !important;
+        }
+        
+        .breadcrumb {
+            background-color: var(--secondary-bg);
+            padding: 0.75rem 1rem;
+        }
+        
+        .breadcrumb-item.active {
+            color: var(--accent-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #000000;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-shop"></i> SPORT SHOP
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">
+                            <i class="bi bi-house"></i> Главная
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Products" asp-action="Index">
+                            <i class="bi bi-list-ul"></i> Каталог
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Cart" asp-action="Index">
+                            <i class="bi bi-cart3"></i> Корзина
+                            <span class="badge bg-danger rounded-pill ms-1">
+                                @await Component.InvokeAsync("CartSummary")
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        @{
+            var breadcrumbs = ViewBag.Breadcrumbs as List<Breadcrumb> ?? new List<Breadcrumb>();
+            if (breadcrumbs.Any())
+            {
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb px-3 py-2 rounded-3">
+                        @foreach (var breadcrumb in breadcrumbs)
+                        {
+                            <li class="breadcrumb-item @(breadcrumb.IsActive ? "active" : "")">
+                                @if (breadcrumb.IsActive)
+                                {
+                                    @breadcrumb.Text
+                                }
+                                else
+                                {
+                                    <a asp-controller="@breadcrumb.Controller" asp-action="@breadcrumb.Action">
+                                        @breadcrumb.Text
+                                    </a>
+                                }
+                            </li>
+                        }
+                    </ol>
+                </nav>
+            }
+        }
+
+        <main role="main" class="pb-4">
+            @RenderBody()
+        </main>
+        @if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show position-fixed bottom-0 end-0 m-3" style="z-index: 1000;">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show position-fixed bottom-0 end-0 m-3" style="z-index: 1000;">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+    </div>
+
+    <footer class="footer mt-auto py-3">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    &copy; @DateTime.Now.Year - SportShop
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <a href="#" class="text-decoration-none me-3 text-warning">
+                        <i class="bi bi-telephone"></i> +7 (123) 456-78-90
+                    </a>
+                    <a href="#" class="text-decoration-none text-warning">
+                        <i class="bi bi-envelope"></i> info@sportshop.ru
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

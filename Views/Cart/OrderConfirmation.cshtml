@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Заказ оформлен";
+}
+
+<div class="text-center py-5">
+    <div class="mb-4">
+        <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+    </div>
+    <h2 class="mb-3">Спасибо за ваш заказ!</h2>
+    <p class="lead mb-4">Ваш заказ успешно оформлен. Мы свяжемся с вами в ближайшее время для подтверждения.</p>
+    <p>Номер вашего заказа: <strong>#@(new Random().Next(1000, 9999))</strong></p>
+    <div class="mt-5">
+        <a asp-controller="Products" asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-arrow-left"></i> Вернуться в каталог
+        </a>
+    </div>
+</div>
